@@ -1,0 +1,26 @@
+dataset:
+  path: data/raw/sample_churn_data.csv
+  target_column: churn
+  id_columns:
+    - customer_id
+
+problem:
+  type: classification
+
+split:
+  test_size: 0.2
+  random_state: 42
+  stratify: true
+
+artifacts:
+  model_dir: artifacts/models
+  metrics_dir: artifacts/metrics
+  reports_dir: artifacts/reports
+
+preprocessing:
+  handle_missing: true
+  scale_numeric: true
+  encode_categorical: true
+
+model:
+  selected: random_forest

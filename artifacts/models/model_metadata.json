@@ -1,0 +1,17 @@
+{
+  "model_name": "logistic_regression",
+  "problem_type": "classification",
+  "target_column": "churn",
+  "trained_at": "2026-05-14T13:46:07.831993+00:00",
+  "metrics": {
+    "accuracy": 0.65,
+    "precision": 0.64375,
+    "recall": 0.65,
+    "f1_score": 0.6166666666666667,
+    "roc_auc": 0.65625
+  },
+  "config": {
+    "test_size": 0.2,
+    "random_state": 42
+  }
+}

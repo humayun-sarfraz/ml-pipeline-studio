@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.env
+*.joblib
+artifacts/models/*.joblib
+artifacts/metrics/*.json
+artifacts/reports/*.json
+data/processed/
+.vscode/
+.idea/
+*.log
+.DS_Store

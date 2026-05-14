@@ -1,0 +1,16 @@
+version: "3.8"
+
+services:
+  ml-api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data
+      - ./configs:/app/configs
+    environment:
+      - APP_ENV=development
+      - CONFIG_PATH=configs/config.yaml
+      - MODEL_CONFIG_PATH=configs/model_config.yaml
+    restart: unless-stopped
