@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   ml-api:
     build: .
@@ -13,4 +11,8 @@ services:
       - APP_ENV=development
       - CONFIG_PATH=configs/config.yaml
       - MODEL_CONFIG_PATH=configs/model_config.yaml
+    env_file:
+      - .env.example
     restart: unless-stopped
+    mem_limit: 2g
+    cpus: 2.0

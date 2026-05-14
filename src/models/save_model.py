@@ -9,7 +9,8 @@ from src.utils.logger import get_logger
 logger = get_logger(__name__)
 
 
-def save_model(pipeline, model_name: str, metrics: dict, config: dict) -> str:
+def save_model(pipeline, model_name: str, metrics: dict, config: dict,
+               feature_columns: list[str] | None = None) -> str:
     """Save the best model pipeline and metadata."""
     model_dir = config["artifacts"]["model_dir"]
     model_path = f"{model_dir}/best_model.joblib"
@@ -17,12 +18,23 @@ def save_model(pipeline, model_name: str, metrics: dict, config: dict) -> str:
     joblib.dump(pipeline, model_path)
     logger.info(f"Model saved: {model_path}")
 
+    # Extract feature names from the preprocessor if available
+    if feature_columns is None:
+        try:
+            preprocessor = pipeline.named_steps.get("preprocessor")
+            if preprocessor and hasattr(preprocessor, "feature_names_in_"):
+                feature_columns = list(preprocessor.feature_names_in_)
+        except Exception:
+            pass
+
     metadata = {
         "model_name": model_name,
         "problem_type": config["problem"]["type"],
         "target_column": config["dataset"]["target_column"],
         "trained_at": datetime.now(timezone.utc).isoformat(),
-        "metrics": {k: v for k, v in metrics.items() if k not in ("confusion_matrix", "classification_report", "model_name")},
+        "metrics": {k: v for k, v in metrics.items()
+                    if k not in ("confusion_matrix", "classification_report", "model_name")},
+        "feature_columns": feature_columns,
         "config": {
             "test_size": config.get("split", {}).get("test_size"),
             "random_state": config.get("split", {}).get("random_state"),
