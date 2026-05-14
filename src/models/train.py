@@ -1,4 +1,5 @@
 """Model training module."""
+import pandas as pd
 from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegressor, RandomForestClassifier, RandomForestRegressor
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.pipeline import Pipeline
@@ -30,7 +31,8 @@ def get_model_registry(problem_type: str) -> dict:
     raise ValueError(f"Unsupported problem type: {problem_type}")
 
 
-def train_models(X_train, y_train, config: dict, model_config: dict) -> dict:
+def train_models(X_train: pd.DataFrame, y_train: pd.Series,
+                 config: dict, model_config: dict) -> dict[str, Pipeline]:
     """Train all enabled models and return trained pipelines."""
     problem_type = config["problem"]["type"]
     registry = get_model_registry(problem_type)

@@ -1,5 +1,6 @@
 """Model evaluation module."""
-import numpy as np
+import pandas as pd
+from sklearn.pipeline import Pipeline
 
 from src.utils.file_utils import save_json
 from src.utils.logger import get_logger
@@ -8,7 +9,8 @@ from src.utils.metrics_utils import compute_classification_metrics, compute_regr
 logger = get_logger(__name__)
 
 
-def evaluate_model(pipeline, X_test, y_test, model_name: str, config: dict) -> dict:
+def evaluate_model(pipeline: Pipeline, X_test: pd.DataFrame, y_test: pd.Series,
+                   model_name: str, config: dict) -> dict:
     """Evaluate a single model."""
     problem_type = config["problem"]["type"]
     y_pred = pipeline.predict(X_test)
@@ -18,8 +20,8 @@ def evaluate_model(pipeline, X_test, y_test, model_name: str, config: dict) -> d
         if hasattr(pipeline, "predict_proba"):
             try:
                 y_prob = pipeline.predict_proba(X_test)
-            except Exception:
-                pass
+            except Exception as e:
+                logger.warning(f"Could not get probabilities for {model_name}: {e}")
         metrics = compute_classification_metrics(y_test, y_pred, y_prob)
     else:
         metrics = compute_regression_metrics(y_test, y_pred)
@@ -35,7 +37,8 @@ def _format_metrics(metrics: dict, problem_type: str) -> str:
     return f"rmse={metrics.get('rmse', 0):.4f}, r2={metrics.get('r2_score', 0):.4f}"
 
 
-def evaluate_all_models(trained_models: dict, X_test, y_test, config: dict) -> dict:
+def evaluate_all_models(trained_models: dict, X_test: pd.DataFrame,
+                        y_test: pd.Series, config: dict) -> dict:
     """Evaluate all trained models."""
     results = {}
     metrics_dir = config["artifacts"]["metrics_dir"]

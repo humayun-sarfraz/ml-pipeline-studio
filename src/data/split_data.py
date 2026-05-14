@@ -7,7 +7,7 @@ from src.utils.logger import get_logger
 logger = get_logger(__name__)
 
 
-def split_data(df: pd.DataFrame, config: dict) -> tuple:
+def split_data(df: pd.DataFrame, config: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
     """Split data into train and test sets."""
     target_col = config["dataset"]["target_column"]
     id_columns = config["dataset"].get("id_columns", [])
