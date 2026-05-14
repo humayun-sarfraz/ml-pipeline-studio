@@ -23,6 +23,9 @@ def compare_models(evaluation_results: dict, config: dict) -> tuple[str, dict]:
         score = metrics.get(metric_name, 0)
         comparison.append({"model_name": model_name, "metric": metric_name, "score": score})
 
+    if not comparison:
+        raise RuntimeError("No models to compare. Check that at least one model is enabled and trained.")
+
     comparison.sort(key=lambda x: x["score"], reverse=not lower_better)
 
     best = comparison[0]

@@ -24,8 +24,8 @@ def save_model(pipeline, model_name: str, metrics: dict, config: dict,
             preprocessor = pipeline.named_steps.get("preprocessor")
             if preprocessor and hasattr(preprocessor, "feature_names_in_"):
                 feature_columns = list(preprocessor.feature_names_in_)
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning(f"Could not extract feature columns: {e}")
 
     metadata = {
         "model_name": model_name,

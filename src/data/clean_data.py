@@ -40,8 +40,8 @@ def clean_data(df: pd.DataFrame, config: dict) -> pd.DataFrame:
             if non_null_converted / max(non_null_original, 1) > 0.9:
                 df[col] = converted
                 logger.info(f"Converted column '{col}' to numeric")
-        except (ValueError, TypeError):
-            pass
+        except (ValueError, TypeError) as e:
+            logger.debug(f"Column '{col}' not convertible to numeric: {e}")
 
     logger.info(f"Cleaning complete: {initial_rows} -> {len(df)} rows")
     return df

@@ -61,5 +61,6 @@ class ValidationReportResponse(BaseModel):
     target_column: str
     numeric_columns: list[str] = []
     categorical_columns: list[str] = []
+    warnings: list[str] = []
     target_distribution: dict[str, int] | None = None
     target_stats: dict[str, float] | None = None

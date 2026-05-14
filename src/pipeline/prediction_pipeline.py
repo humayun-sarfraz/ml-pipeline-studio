@@ -31,19 +31,23 @@ class PredictionPipeline:
         df = pd.DataFrame(data)
         df = engineer_features(df, self.config)
         predictions = self.pipeline.predict(df)
-        results = []
 
+        # Get all probabilities at once for efficiency
+        probas = None
+        if self.problem_type == "classification" and hasattr(self.pipeline, "predict_proba"):
+            try:
+                probas = self.pipeline.predict_proba(df)
+            except Exception as e:
+                logger.warning(f"Could not compute probabilities: {e}")
+
+        results = []
         for i, pred in enumerate(predictions):
             result = {"prediction": int(pred) if self.problem_type == "classification" else float(pred)}
 
             if self.problem_type == "classification":
                 result["prediction_label"] = self._get_label(pred)
-                if hasattr(self.pipeline, "predict_proba"):
-                    try:
-                        proba = self.pipeline.predict_proba(df.iloc[[i]])
-                        result["probability"] = round(float(proba.max()), 4)
-                    except Exception:
-                        pass
+                if probas is not None:
+                    result["probability"] = round(float(probas[i].max()), 4)
 
             result["model_version"] = self.metadata.get("trained_at", "unknown")
             results.append(result)
