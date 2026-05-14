@@ -1,86 +1,116 @@
+<div align="center">
+
 # ML Pipeline Studio
 
-End-to-End Training, Evaluation & Prediction API
+**End-to-End Training, Evaluation & Prediction API**
 
-A reusable machine learning pipeline that handles the full workflow from raw dataset preparation to model training, evaluation, artifact saving, and prediction serving through a FastAPI API.
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green.svg)](https://fastapi.tiangolo.com)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3+-orange.svg)](https://scikit-learn.org)
+[![Docker](https://img.shields.io/badge/Docker-ready-blue.svg)](https://www.docker.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-9%20passed-brightgreen.svg)]()
 
-## Features
+A production-ready, modular machine learning pipeline that handles the full workflow from raw data to model serving through a REST API.
 
-- YAML-based configuration system
-- Dataset loading, validation, and cleaning
-- Automated feature engineering
-- sklearn Pipeline-based preprocessing
-- Multi-model training and comparison
-- Classification and regression support
-- Model artifact saving with metadata
-- FastAPI prediction API (single + batch)
-- Dockerized deployment
-- Modular, testable architecture
+[Getting Started](#getting-started) |
+[API Reference](#api-endpoints) |
+[Docker](#docker) |
+[Documentation](docs/)
 
-## Default Use Case
+</div>
 
-**Customer Churn Prediction** — predicts whether a customer is likely to churn based on tenure, charges, contract type, support tickets, and more.
+---
 
-## Tech Stack
+## Overview
 
-- Python 3.11+
-- Pandas / NumPy
-- scikit-learn
-- FastAPI / Uvicorn
-- Pydantic
-- joblib
-- PyYAML
-- Docker / Docker Compose
+ML Pipeline Studio is a reusable ML engineering framework designed for real-world tabular data problems. It goes beyond notebook experimentation by providing a structured, configurable, and deployable pipeline.
 
-## Project Structure
+**Default use case:** Customer Churn Prediction
+
+**Adaptable to:** Binary classification, multi-class classification, regression, and any tabular ML problem (fraud detection, lead scoring, sentiment analysis, etc.)
+
+### Key Features
+
+| Feature | Description |
+|---------|-------------|
+| **YAML Configuration** | No hardcoded paths or parameters |
+| **Data Validation** | Schema checks, missing values, outlier detection, class imbalance warnings |
+| **Feature Engineering** | Pluggable, domain-specific feature creation |
+| **sklearn Pipelines** | Preprocessing + model saved together for consistent inference |
+| **Multi-Model Training** | Train and compare multiple algorithms automatically |
+| **REST API** | FastAPI with single/batch prediction, health checks, CORS |
+| **Docker Ready** | One command to build and deploy |
+| **MLflow Support** | Optional experiment tracking via environment variable |
+
+---
+
+## Architecture
+
+```
+Raw Data --> Validation --> Cleaning --> Feature Engineering --> Preprocessing
+    --> Train/Test Split --> Model Training --> Evaluation --> Comparison
+        --> Save Best Model --> FastAPI Serving
+```
+
+<details>
+<summary><strong>Project Structure</strong></summary>
 
 ```
 ml-pipeline-studio/
 ├── configs/
-│   ├── config.yaml              # Main configuration
+│   ├── config.yaml              # Dataset, split, preprocessing settings
 │   └── model_config.yaml        # Model hyperparameters
 ├── data/
 │   └── raw/
-│       └── sample_churn_data.csv
+│       └── sample_churn_data.csv # 200-row synthetic dataset
 ├── artifacts/
-│   ├── models/                  # Saved model + metadata
-│   ├── metrics/                 # Evaluation metrics
+│   ├── models/                  # Saved model pipeline + metadata
+│   ├── metrics/                 # Per-model and comparison metrics
 │   └── reports/                 # Validation reports
 ├── src/
-│   ├── config.py                # Config loader
-│   ├── data/                    # Loading, validation, cleaning, splitting
-│   ├── features/                # Feature engineering, preprocessing
-│   ├── models/                  # Training, evaluation, comparison, saving
-│   ├── pipeline/                # Training & prediction orchestrators
-│   └── utils/                   # Logger, file utils, metrics
+│   ├── config.py                # YAML config loader
+│   ├── data/                    # load, validate, clean, split
+│   ├── features/                # feature engineering, preprocessing
+│   ├── models/                  # train, evaluate, compare, save, load
+│   ├── pipeline/                # training & prediction orchestrators
+│   └── utils/                   # logger, file utils, metrics
 ├── api/
 │   ├── main.py                  # FastAPI application
-│   ├── schemas.py               # Pydantic models
-│   └── services.py              # Service layer
+│   ├── schemas.py               # Pydantic request/response models
+│   └── services.py              # Model lifecycle management
 ├── scripts/
-│   ├── train_model.py           # Training script
-│   ├── evaluate_model.py        # Evaluation script
+│   ├── train_model.py           # CLI training script
+│   ├── evaluate_model.py        # CLI evaluation script
 │   └── run_api.py               # API launcher
-├── tests/
-│   ├── test_data_validation.py
-│   ├── test_training_pipeline.py
-│   └── test_prediction_api.py
-├── docs/
-│   ├── architecture.md
-│   ├── training-guide.md
-│   ├── api-reference.md
-│   └── customization-guide.md
+├── tests/                       # pytest test suite
+├── docs/                        # Architecture, guides, API reference
 ├── Dockerfile
 ├── docker-compose.yml
+├── pytest.ini
 ├── requirements.txt
+├── LICENSE
+├── CONTRIBUTING.md
 └── .env.example
 ```
 
-## Setup
+</details>
 
-### Install Dependencies
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.11+
+- pip
+- Docker (optional)
+
+### Installation
 
 ```bash
+git clone https://github.com/humayun-sarfraz/ml-pipeline-studio.git
+cd ml-pipeline-studio
 pip install -r requirements.txt
 ```
 
@@ -90,32 +120,33 @@ pip install -r requirements.txt
 python scripts/train_model.py --config configs/config.yaml --model-config configs/model_config.yaml
 ```
 
-This will:
-1. Load and validate the sample churn dataset
-2. Clean data and engineer features
-3. Train Logistic Regression, Random Forest, and Gradient Boosting
-4. Evaluate all models and select the best one
-5. Save the model pipeline and metrics to `artifacts/`
+**What happens:**
+1. Loads and validates the sample churn dataset (200 rows)
+2. Cleans data, engineers features (`charges_per_tenure`, `has_support_issues`, etc.)
+3. Trains Logistic Regression, Random Forest, and Gradient Boosting
+4. Evaluates all models and selects the best by F1 score
+5. Saves model pipeline and metrics to `artifacts/`
 
-### Run the API
+### Start the API
 
 ```bash
 uvicorn api.main:app --host 0.0.0.0 --port 8000
 ```
 
-Or:
+---
 
-```bash
-python scripts/run_api.py
-```
+## API Endpoints
 
-### Health Check
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/health` | Health check with model status |
+| `GET` | `/model/info` | Model metadata and metrics |
+| `GET` | `/model/validation` | Dataset validation report |
+| `POST` | `/predict` | Single record prediction |
+| `POST` | `/predict/batch` | Batch predictions (up to 1000) |
+| `POST` | `/train` | Trigger model training |
 
-```bash
-curl http://localhost:8000/health
-```
-
-### Make a Prediction
+### Example: Single Prediction
 
 ```bash
 curl -X POST http://localhost:8000/predict \
@@ -133,43 +164,41 @@ curl -X POST http://localhost:8000/predict \
   }'
 ```
 
-### Batch Prediction
+**Response:**
+```json
+{
+  "prediction": 1,
+  "prediction_label": "churn",
+  "probability": 0.84,
+  "model_version": "2025-01-01T12:00:00+00:00"
+}
+```
+
+### Example: Batch Prediction
 
 ```bash
 curl -X POST http://localhost:8000/predict/batch \
   -H "Content-Type: application/json" \
-  -d '{
-    "records": [
-      {
-        "tenure_months": 14,
-        "monthly_charges": 79.99,
-        "total_charges": 1100.50,
-        "contract_type": "Month-to-month",
-        "payment_method": "Credit card",
-        "internet_service": "Fiber optic",
-        "support_tickets": 3,
-        "usage_frequency": "High",
-        "is_active": 1
-      }
-    ]
-  }'
+  -d '{"records": [{"tenure_months": 14, "monthly_charges": 79.99, "total_charges": 1100.50, "contract_type": "Month-to-month", "payment_method": "Credit card", "internet_service": "Fiber optic", "support_tickets": 3, "usage_frequency": "High", "is_active": 1}]}'
 ```
+
+See [docs/api-reference.md](docs/api-reference.md) for complete endpoint documentation.
+
+---
 
 ## Docker
 
-### Build and Run
-
 ```bash
+# Build and run
 docker compose up --build
-```
 
-The API will be available at `http://localhost:8000`.
-
-### Train Inside Docker
-
-```bash
+# Train inside container
 docker compose exec ml-api python scripts/train_model.py
 ```
+
+The API runs at `http://localhost:8000` with health checks, non-root user, and resource limits built in.
+
+---
 
 ## Configuration
 
@@ -181,63 +210,76 @@ docker compose exec ml-api python scripts/train_model.py
 | `dataset.target_column` | Target variable name |
 | `dataset.id_columns` | Columns to exclude from features |
 | `problem.type` | `classification` or `regression` |
-| `split.test_size` | Test set proportion (0.0–1.0) |
+| `split.test_size` | Test set proportion (0.0-1.0) |
 | `split.stratify` | Stratified split for classification |
 | `preprocessing.*` | Toggle missing value handling, scaling, encoding |
-| `model.selected` | Default model selection |
 
 ### Model Config (`configs/model_config.yaml`)
 
-Enable/disable models and set hyperparameters. Supports:
-- Logistic Regression
-- Random Forest (Classifier/Regressor)
-- Gradient Boosting (Classifier/Regressor)
-- Linear Regression
+Enable/disable models and tune hyperparameters:
 
-## Customizing for Another Dataset
+| Classification | Regression |
+|---------------|------------|
+| Logistic Regression | Linear Regression |
+| Random Forest Classifier | Random Forest Regressor |
+| Gradient Boosting Classifier | Gradient Boosting Regressor |
+
+---
+
+## Adapting to Your Dataset
 
 1. Place your CSV in `data/raw/`
 2. Update `configs/config.yaml` with your dataset path, target column, and ID columns
 3. Set `problem.type` to `classification` or `regression`
 4. Add custom features in `src/features/feature_engineering.py`
 5. Enable appropriate models in `configs/model_config.yaml`
-6. Run training: `python scripts/train_model.py`
+6. Run: `python scripts/train_model.py`
 
-See [docs/customization-guide.md](docs/customization-guide.md) for details.
+See [docs/customization-guide.md](docs/customization-guide.md) for detailed instructions.
 
-## Metrics
+---
 
-### Classification
-- **Accuracy** — Overall correct predictions
-- **Precision** — True positives / (True positives + False positives)
-- **Recall** — True positives / (True positives + False negatives)
-- **F1 Score** — Harmonic mean of precision and recall (used for model selection)
-- **ROC AUC** — Area under the ROC curve
-- **Confusion Matrix** — Detailed prediction breakdown
+## Evaluation Metrics
 
-### Regression
-- **MAE** — Mean Absolute Error
-- **MSE** — Mean Squared Error
-- **RMSE** — Root Mean Squared Error (used for model selection)
-- **R² Score** — Coefficient of determination
+<table>
+<tr><th>Classification</th><th>Regression</th></tr>
+<tr><td>
 
-## API Endpoints
+| Metric | Description |
+|--------|-------------|
+| Accuracy | Overall correct predictions |
+| Precision | Positive predictive value |
+| Recall | Sensitivity / true positive rate |
+| F1 Score | Harmonic mean (model selection) |
+| ROC AUC | Area under ROC curve |
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/health` | Health check |
-| GET | `/model/info` | Model metadata and metrics |
-| POST | `/predict` | Single record prediction |
-| POST | `/predict/batch` | Batch predictions |
-| POST | `/train` | Trigger model training |
+</td><td>
 
-See [docs/api-reference.md](docs/api-reference.md) for full request/response examples.
+| Metric | Description |
+|--------|-------------|
+| MAE | Mean Absolute Error |
+| MSE | Mean Squared Error |
+| RMSE | Root MSE (model selection) |
+| R2 | Coefficient of determination |
+
+</td></tr>
+</table>
+
+---
 
 ## Testing
 
 ```bash
 pytest tests/ -v
 ```
+
+| Test Suite | Coverage |
+|-----------|----------|
+| `test_data_validation.py` | Dataset validation, edge cases |
+| `test_training_pipeline.py` | End-to-end training, artifact creation |
+| `test_prediction_api.py` | All API endpoints |
+
+---
 
 ## Troubleshooting
 
@@ -246,24 +288,39 @@ pytest tests/ -v
 | "No model loaded" on API | Train a model first: `python scripts/train_model.py` |
 | "Dataset not found" | Check `dataset.path` in `configs/config.yaml` |
 | "Target column not found" | Verify `target_column` matches a column in your CSV |
-| Import errors | Run from project root directory |
+| Import errors | Run from the project root directory |
 | Docker build fails | Ensure Docker is installed and running |
 
-## Future Improvements
+---
 
-- MLflow experiment tracking
-- PostgreSQL dataset loading
-- Feature store support
-- Model monitoring and drift detection
-- Scheduled retraining
-- CI/CD deployment pipeline
-- Authentication for prediction API
-- Cloud deployment (AWS/GCP/Azure)
-- Batch inference jobs
-- Model registry
-- Kubernetes deployment
-- A/B testing support
+## Roadmap
+
+- [ ] MLflow experiment tracking
+- [ ] PostgreSQL data source support
+- [ ] Feature store integration
+- [ ] Model monitoring & drift detection
+- [ ] Scheduled retraining
+- [ ] CI/CD deployment pipeline
+- [ ] API authentication (JWT/API keys)
+- [ ] Cloud deployment (AWS/GCP/Azure)
+- [ ] Kubernetes deployment
+- [ ] Model registry
+- [ ] A/B testing support
+
+---
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 
-MIT
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+
+---
+
+<div align="center">
+
+**Built by [Humayun Sarfraz](https://github.com/humayun-sarfraz)**
+
+</div>
